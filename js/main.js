@@ -444,19 +444,12 @@ if(window.gsap && window.ScrollTrigger){ gsap.registerPlugin(ScrollTrigger); }
 let lenis;
 if(!prefersReduced && window.Lenis){
   lenis = new Lenis({ duration:1.05, easing:(t)=>1-Math.pow(1-t,3) });
-
-  if(window.gsap && window.ScrollTrigger){
-    // GSAP owns the single animation clock when ScrollTrigger is active.
+  function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  if(window.ScrollTrigger){
     lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((time)=>lenis.raf(time * 1000));
+    gsap.ticker.add((time)=>{ lenis.raf(time*1000); });
     gsap.ticker.lagSmoothing(0);
-  }else{
-    // Fall back to one native RAF loop; never drive Lenis from two clocks.
-    const raf = time => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
   }
 }
 
